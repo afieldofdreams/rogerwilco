@@ -814,8 +814,9 @@ def test_research_index_and_pages(client):
     assert "The relay" in r.text and "/research/chain" in r.text and "Ten studies" in r.text
     assert "The breaking point" in r.text and "/research/breaking" in r.text
     assert "The scheduler as judge" in r.text and "/research/scheduler-judge" in r.text
+    assert "The bought gate" in r.text and "/research/bought-gate" in r.text and "Eleven studies" in r.text
     for slug in ("wire-study", "pilot", "month-end", "translation", "readback", "plan-readback", "tool-prepare", "chain", "breaking",
-                 "scheduler-judge"):
+                 "scheduler-judge", "bought-gate"):
         page = client.get(f"/research/{slug}")
         assert page.status_code == 200, slug
         assert page.text.lstrip().startswith("<!doctype html>"), slug
