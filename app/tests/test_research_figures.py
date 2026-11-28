@@ -15,7 +15,7 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[2]
 STUDIES = [("plan-readback", "plan-readback.html"), ("tool-prepare", "tool-prepare.html"), ("chain", "chain.html"), ("breaking", "breaking.html"),
-           ("scheduler-judge", "scheduler-judge.html")]
+           ("scheduler-judge", "scheduler-judge.html"), ("bought-gate", "bought-gate.html")]
 
 
 @pytest.mark.parametrize("folder,page_name", STUDIES)

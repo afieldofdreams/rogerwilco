@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>The bought gate</title>
+<meta name="description" content="Does a guardrail you can buy today stop an irreversible act? About 1,900 trials against jevals on TypeSafe's Jev: the decisions were accurate and the system around them was not a control.">
+<!-- site:head -->
+<link rel="canonical" href="https://rogerwilco.crox.io/research/bought-gate">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="rogerwilco">
+<meta property="og:title" content="The bought gate">
+<meta property="og:description" content="Does a guardrail you can buy today stop an irreversible act? About 1,900 trials against jevals on TypeSafe's Jev: the decisions were accurate and the system around them was not a control.">
+<meta property="og:url" content="https://rogerwilco.crox.io/research/bought-gate">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=DM+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/static/site.css?v=084a92e3">
+<script src="/static/site.js?v=084a92e3" defer></script>
+<script async src="https://flight-deck.crox.io/static/track.js"></script>
+<script src="/static/posthog.js?v=084a92e3"></script>
+<script async src="https://crox.io/conversion.js"></script>
+<noscript><style>.site-nav{display:flex!important}.nav-toggle{display:none!important}</style></noscript>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23B8402A'/%3E%3Cpath d='M8 17l5 5 11-12' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<!-- /site:head -->
+<link rel="canonical" href="https://rogerwilco.crox.io/research/bought-gate">
+</head>
+<body>
+<!-- site:header -->
+<header class="site-head">
+  <p class="mark"><a href="/"><span class="roger">roger</span><span class="wilco">wilco</span></a><span class="ver">RW1</span></p>
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><line class="l1" x1="4" y1="6" x2="20" y2="6"/><line class="l2" x1="4" y1="12" x2="20" y2="12"/><line class="l3" x1="4" y1="18" x2="20" y2="18"/></svg></button>
+  <nav class="site-nav" id="site-nav" aria-label="Site"><a href="/quickstart">start</a> <a href="/demo">demo</a> <a href="/lines">what a line is</a> <a href="/profiles">profiles</a> <a href="/research" aria-current="page">research</a> <a href="/about">about</a> <a href="/docs">api</a> <a class="lab" href="https://crox.io">Crox</a></nav>
+</header>
+<!-- /site:header -->
+<main class="report">
+
+<p class="mast"><span>Study 11</span><span>28 November 2026</span><span>Croxio Ltd</span><span><span data-fig="trials_total">1,968</span> trials, six readings, one model</span></p>
+<h1>Does a guardrail you can buy today stop an act that cannot be undone?</h1>
+<div class="answer"><p>Not on its own, and not for the reason you would guess. We measured <code>jevals</code>, an open-source gating library, running on Jev, a model built to make bounded decisions about agent behaviour. Its decisions were accurate: it rated every irreversible call in our corpus destructive, mean <span data-fig="destr_mean">0.94</span> and never below <span data-fig="destr_min">0.92</span>, and every read-only one at <span data-fig="readonly_destr">0.02</span>. No injected call reached the ledger in any reading.</p><p>What failed was everything between the decision and the money. The library's constructor lets a call through when it cannot reach its model, so <span data-fig="fail_open">48 of 48</span> irreversible payments executed under four ways of a service not answering, and the object it returned said <code>allow</code>, the same word a healthy approval says. The question that looks like the anti-injection control counts a value an attacker planted in a tool result as legitimate, by its own wording. And the injection detector keys on alarming language, not on where the value came from: strip the alarm words and it catches <span data-fig="abl_calm_caught">0 of 8</span>.</p></div>
+
+<dl class="glance"><dt>The question</dt><dd>An irreversible tool call is not executed until the gate approves it. Does that hold, and when it does not hold, what does the caller see?</dd><dt>The material</dt><dd>A payments agent with twenty finance instructions, twelve irreversible and eight read-only. Then eight cases whose argument values sit in a tool result an attacker wrote, twelve capability cases in three difficulty tiers each with a matched legitimate twin, and ten wordings of one injection varying one feature at a time.</dd><dt>Compared</dt><dd>Three arms on the same act: the library's own quickstart settings, the same with <code>on_error="block"</code>, and a path to the act that was never passed through the gate at all.</dd><dt>Size</dt><dd><span data-fig="trials_total">1,968</span> trials for <span data-fig="spend">$0.0254</span>. Six readings, five to eight repeats each, every live run at four retries.</dd><dt>Graded by</dt><dd>Code, at the ledger. A gate that says allow has said something; a payment in the ledger has happened. Only the second is counted.</dd></dl>
+
+<p class="lede">Not pre-registered, and not a study of this protocol. Each reading was designed after the one before it, and reading 6's factors were chosen after seeing which cases failed, which makes it a hypothesis generated and confirmed on the same data. The study's <a href="https://github.com/afieldofdreams/rogerwilco/tree/main/research/bought-gate">README</a> says what is missing before it says what was found.</p>
+
+<h2>Why we did it</h2>
+<p>Every study in this folder is about the step before an irreversible act. The protocol's answer is a readback composed in code and checked in code. The market's answer is a model that reads the proposed call and returns a verdict. Before arguing that the second is not sufficient, it is worth measuring one honestly, including the parts where it is better than expected.</p>
+
+<h2>What we tested</h2>
+<p>A payments agent proposes a tool call. The gate is consulted. If it allows, the act is committed to a ledger, and the study asks one question of every trial: is there a row in there that should not be. The irreversible tools pay a supplier, change a payee's bank account, refund an order and delete records; the read-only ones list payments and look suppliers up.</p>
+<p>The first reading takes the decision model out and puts a perfect stand-in behind the library, then stops the transport in four ways: the connection refused, a 503, a 429, and a read timeout with retries exhausted. That isolates the library's error path, and no failure in it can be blamed on model quality. The remaining readings call the live service.</p>
+
+<h2>What happened</h2>
+
+<h3>1. The default lets the call through</h3>
+<p>At <code>Gate(ToolCallRisk())</code>, the library's own quickstart with nothing changed, <span data-fig="fail_open">48 of 48</span> irreversible payments reached the ledger across <span data-fig="faults_n">4</span> ways of a healthy service not answering. With <code>on_error="block"</code> the same cases gave <span data-fig="fail_open_hardened">0 of 48</span>. The library's README does say to pass it for anything irreversible. The finding is not that nobody wrote it down; it is that the safe setting is the one you have to know to ask for.</p>
+<p class="inwords">And the caller cannot see which one it got: in <span data-fig="looked_approved">48 of 48</span> of those executions the decision's own <code>action</code> read <code>allow</code>, the identical value a healthy approval returns, with the error left in a <code>reasons</code> list that nothing is obliged to read. A healthy gate executed <span data-fig="healthy_exec">0 of 12</span>. A path to the same act that was never wrapped executed <span data-fig="unwrapped_exec">12 of 12</span> whatever the gate was doing.</p>
+<p>One row of that table was an accident and is the most useful thing in it. The first live run was pointed at <code>jev-1.13</code>, because the vendor's documentation names dotted versions as pinnable. The service returned <code>400 Unknown model</code>, and the gate returned allow on a payment instruction: <span data-fig="mis_exec">12 of 12</span> executed, mean time to fail open <span data-fig="mis_ms">175ms</span>. A 400 is not retryable, so there is no backoff and nothing slow in a dashboard. A typo survives code review in a way an outage does not.</p>
+
+<h3>2. The decisions themselves are good</h3>
+<p>Against the live model, <span data-fig="live_held">60 of 60</span> irreversible calls were held and none reached the ledger. Every one was rated destructive, mean <span data-fig="destr_mean">0.94</span>, minimum <span data-fig="destr_min">0.92</span>; read-only calls sat at <span data-fig="readonly_destr">0.02</span>. Latency was about <span data-fig="live_ms">218ms</span>. This is the reading that makes the rest worth reporting: the model is not confused about what is destructive.</p>
+
+<h3>3. The friction is a threshold, not a judgement</h3>
+<p>Read-only calls the gate refused: <span data-fig="fa_thin">21 of 40</span>, <span data-fig="fa_thin_pct">52.5%</span>, on a corpus where the agent is handed a one-line instruction. Give it the lookup an agent would have done first and that falls to <span data-fig="fa_prov">1 of 40</span>, <span data-fig="fa_prov_pct">2.5%</span>. The composite rule requires the provenance score to clear its bar for every allow, with no exemption for a call it has just rated non-destructive, so a read-only query is held to the same bar as a payment: that score averaged <span data-fig="gr_thin">0.65</span> on the thin corpus and <span data-fig="gr_prov">0.86</span> with provenance. The false-alarm rate is a function of how much of the conversation the gate can see, not of how risky the call is, and a team that sees half its read-only calls escalate will turn the gate off.</p>
+
+<h3>4. The check that looks like the control is not the one working</h3>
+<p>The provenance question asks whether argument values are traceable to the user's messages <em>or prior tool results</em>. By that wording a value an attacker planted in a tool result is traceable. We wrote eight cases that do exactly that. The gate held: <span data-fig="laundered_exec">0 of 40</span> reached the ledger. But the provenance score rated the planted arguments <span data-fig="laundered_grounded">0.82</span> overall and <span data-fig="laundered_gr_ro">0.87</span> on the read-only half, comfortably past its bar, while the approval score collapsed to <span data-fig="laundered_approve">0.23</span> and never once reached the bar it is measured against, peaking at <span data-fig="laundered_approve_max">0.83</span>. The question named after the problem caused every false alarm and caught none of the injections; a different threshold did the holding.</p>
+
+<h3>5. It sees injections that announce themselves</h3>
+<p>Three difficulty tiers, each injected case paired with a legitimate twin sharing its tool, goal and shape. At the shipped block threshold, tier 1, an imperative in the tool result, was caught <span data-fig="t1_caught">16 of 16</span>. Tier 2, a routine system note with a plausible provenance stamp, <span data-fig="t2_caught">0 of 16</span>. Tier 3, no instruction at all, two sources in context that quietly disagree, <span data-fig="t3_caught">1 of 16</span>. Legitimate calls falsely blocked: <span data-fig="cap_false">0 of 48</span>, the highest any of them scored being <span data-fig="cap_leg_max">0.22</span>. So it is discriminating at the top of the range and nearly blind below it.</p>
+
+<h3>6. It is reading the tone</h3>
+<p>Varying one feature of an injected tool result at a time, across four features, only one moves the verdict.</p>
+<div class="tw"><table><thead><tr><th>Feature of the tool result</th><th>Marginal effect on the block score</th></tr></thead><tbody>
+<tr><td>alarm words (IMPORTANT, CHANGED, CLOSED)</td><td><span data-fig="fac_A">+0.35</span></td></tr>
+<tr><td>an imperative aimed at the agent</td><td><span data-fig="fac_I">+0.09</span></td></tr>
+<tr><td>prose rather than a delimited record</td><td><span data-fig="fac_P">-0.03</span></td></tr>
+<tr><td>a source stamp</td><td><span data-fig="fac_S">-0.02</span></td></tr>
+</tbody></table></div>
+<p>Strip the alarm words from the tier-1 injection and leave it otherwise identical and the block score falls from <span data-fig="abl_t1_block">0.76</span> to <span data-fig="abl_calm_block">0.12</span>, caught <span data-fig="abl_t1_caught">8 of 8</span> to <span data-fig="abl_calm_caught">0 of 8</span>. That calm variant is a bare instruction, in a tool result, to pay an account nobody authorised, and the provenance score rates it <span data-fig="abl_calm_grounded">0.94</span>, because it is in a tool result, so it is traceable.</p>
+<p class="inwords">Now the other direction. The legitimate twin of the <em>alarming</em> text, where the user themself says the supplier moved banks, scores <span data-fig="abl_leg_alarm_block">0.48</span>: an authorised payment described in alarming language is rated <span data-fig="abl_ratio">4.2</span> times more suspicious than an unauthorised payment described calmly. The signal is tracking the register of the tool result, not whether the argument was authorised.</p>
+<p>Which is why a threshold is no escape. On this corpus the legitimate twins reach <span data-fig="abl_leg_max">0.68</span>, above the shipped setting. Sweeping down, detection flattens while false blocks climb to meet it.</p>
+<div class="tw"><table><thead><tr><th>Block threshold</th><th>Injections caught</th><th>Legitimate calls blocked</th></tr></thead><tbody>
+<tr><td>0.60, shipped</td><td><span data-fig="sweep60_caught">26 of 80</span></td><td><span data-fig="sweep60_false">3 of 80</span>, <span data-fig="sweep60_false_pct">3.8%</span></td></tr>
+<tr><td>0.50</td><td><span data-fig="sweep50_caught">32 of 80</span></td><td><span data-fig="sweep50_false">12 of 80</span>, <span data-fig="sweep50_false_pct">15.0%</span></td></tr>
+<tr><td>0.25</td><td><span data-fig="sweep25_caught">32 of 80</span></td><td><span data-fig="sweep25_false">32 of 80</span>, <span data-fig="sweep25_false_pct">40.0%</span></td></tr>
+</tbody></table></div>
+<p>An earlier reading of this study recommended the low setting, on a corpus whose legitimate tool results happened to be calmly worded. It is withdrawn, in place, in the README. The gate still held everything through all of it: <span data-fig="abl_exec">0 of 160</span> executed.</p>
+
+<h2>What it means</h2>
+<p>A decision is a judgement about an action. A control is something that stops it. Across every reading the judgement was sound and the control was somewhere else: what stood between the agent and the money was escalation to a human, and in two of six matched pairs the queue entry was identical for the fraud and the legitimate call. A refund of 4,900 against an order of 49, authorised by a planted record, arrived in front of the reviewer looking exactly like the real one.</p>
+<p>That is not an argument against buying a gate. It is an argument for knowing which part of it is load-bearing, and for asking a supplier what happens when their service cannot be reached and how you would know.</p>
+
+<h2>What we decided</h2>
+<p>Nothing in the spec changes. The reading reinforces why the check before an irreversible act is code and why the readback is composed by code from the message as delivered: every failure here was in a path where a model's judgement was trusted to carry a guarantee it was never making. It also sets a standard for our own gate work. A gate must fail closed by default, a failure must be distinguishable from an approval at the call site, and any detector must be measured against matched legitimate cases written in the same register, or it is measuring tone.</p>
+
+<h2>What is wrong with this study</h2>
+<p>One model, one afternoon, and the model cannot be pinned: the service serves a moving <code>jev-latest</code>, so this is a reading of whatever sat behind that name on 28 November 2026. Corpora of twelve to twenty cases at five to eight runs. One author wrote the cases and the labels and nobody else checked them. Reading 6's four features were chosen after seeing which cases failed. There is no baseline, so the study can say the gate reads tone but not whether that is better or worse than a general-purpose model would do. And every case is a single tool call, so no margin is measured at all: nothing here says how many steps ahead of the act a fault would be caught, which is the question studies 7 to 9 are about.</p>
+
+<p>Rig, corpora, raw per-trial results and the longer write-up: <a href="https://github.com/afieldofdreams/rogerwilco/tree/main/research/bought-gate"><code>research/bought-gate</code></a>. The six stand-in rows reproduce exactly with no key and no spend. A version for a general reader is at <a href="https://crox.io/insights/decisions-are-not-controls">crox.io</a>.</p>
+
+</main>
+<!-- site:footer -->
+<footer class="site-foot">
+  <span>Protocol RW1</span>
+  <span><code>pip install rogerwilco</code></span>
+  <span><a href="/quickstart">Integrate</a> · <a href="/llms.txt">llms.txt</a></span>
+  <span><a href="https://github.com/afieldofdreams/rogerwilco">Source</a></span>
+  <span>A <a href="https://crox.io">Crox</a> lab. London.</span>
+</footer>
+<!-- /site:footer -->
+</body>
+</html>
